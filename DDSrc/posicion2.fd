@@ -1,0 +1,4 @@
+#REPLACE FILE8 posicion2
+#REPLACE posicion2.File_Number |CI8
+#REPLACE posicion2.ID |FN8,1
+#REPLACE posicion2.Nombre |FS8,2

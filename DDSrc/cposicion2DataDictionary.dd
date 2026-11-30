@@ -1,0 +1,20 @@
+﻿Use cposicionDataDictionary.dd
+
+Open posicion2
+
+Class cposicion2DataDictionary is a cposicionDataDictionary
+
+    Procedure Construct_Object
+        Forward Send Construct_Object
+
+        // Convertir este DD en un alias de posicion
+        Set Alias_File to posicion2.File_Number
+
+        // Configuración del alias
+        Set pbForeignReadOnly to True
+        Set pbUseDDRelates to True
+        Set pbNoCascadeDeleteStrict to True
+
+    End_Procedure
+
+End_Class
