@@ -63,6 +63,11 @@
 				<DDClass>
 					<className>cposicionDataDictionary</className>
 					<classFile>cposicionDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>cposicion2DataDictionary</className>
+					<classFile>cposicion2DataDictionary.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>

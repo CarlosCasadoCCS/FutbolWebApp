@@ -1,0 +1,222 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebList.pkg
+Use cWebButton.pkg
+Use cWebColumn.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+Use cposicion2DataDictionary.dd
+
+Object oSelectJugadorPosicion is a cWebView
+
+    Set psCaption to "Editar posiciones del jugador"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtSelect
+    Set piColumnCount to 12
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    // ------------------------------------------
+    // DDO PRINCIPAL DEL JUGADOR
+    // ------------------------------------------
+
+    Object oliga_DD is a cligaDataDictionary
+    End_Object
+    
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+    
+    Object ojugador_DD is a cjugadorDataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+    
+    Object oposicion_DD is a cposicionDataDictionary
+    End_Object
+    
+    Object ojugadorposicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
+    
+    Object oposicion2_DD is a cposicion2DataDictionary
+    End_Object
+    
+    Send AddDDOStructure oposicion2_DD
+    
+    Set Main_DD to ojugadorposicion_DD
+    Set Server to ojugadorposicion_DD
+    
+   
+    
+
+    // ------------------------------------------
+    // PANEL PRINCIPAL
+    // ------------------------------------------
+
+    Object oWebMainPanel is a cWebPanel
+
+        Set piColumnCount to 12
+
+        // ======================================
+        // LISTA IZQUIERDA: TODAS LAS POSICIONES
+        // ======================================
+
+        Object oListaTodasPosiciones is a cWebList
+            Set Server to oposicion2_DD
+        
+            Object oTodasPosicionesNombre is a cWebColumn
+                Entry_Item posicion2.Nombre
+                Set psCaption to "Todas las posiciones"
+            End_Object
+        End_Object
+
+        // ======================================
+        // BOTON PARA AÑADIR
+        // ======================================
+
+        Object oAnadirPosicionBtn is a cWebButton
+            Set psCaption to "Añadir posición"
+        
+            Procedure OnClick
+                Integer iJugadorID
+                Integer iPosicionID
+        
+                Get Field_Current_Value of ojugador_DD ;
+                    Field jugador.ID to iJugadorID
+        
+                Get Field_Current_Value of oposicion2_DD ;
+                    Field posicion2.ID to iPosicionID
+        
+                If (iJugadorID = 0) Begin
+                    Send UserError "No se ha seleccionado ningún jugador."
+                    Procedure_Return
+                End
+        
+                If (iPosicionID = 0) Begin
+                    Send UserError "No se ha seleccionado ninguna posición."
+                    Procedure_Return
+                End
+        
+                // Desactivar temporalmente el auto-relleno
+                // del DDO intermedio restringido.
+                Set Auto_Fill_State of ojugadorposicion_DD to False
+        
+                // Limpiar el registro intermedio.
+                Send Clear of ojugadorposicion_DD
+        
+                // Recuperar el jugador padre.
+                Move iJugadorID to jugador.ID
+                Send Find of ojugador_DD EQ 1
+        
+                If (not(Found)) Begin
+                    Set Auto_Fill_State of ojugadorposicion_DD to True
+                    Send UserError "No se encuentra el jugador."
+                    Procedure_Return
+                End
+        
+                // Recuperar la posición padre.
+                Move iPosicionID to posicion.ID
+                Send Find of oposicion_DD EQ 1
+        
+                If (not(Found)) Begin
+                    Set Auto_Fill_State of ojugadorposicion_DD to True
+                    Send UserError "No se encuentra la posición."
+                    Procedure_Return
+                End
+        
+                // Crear la nueva relación.
+                // Attach_Main_File copiará las dos claves.
+                Send Request_Save of ojugadorposicion_DD
+        
+                If (Err) Begin
+                    Set Auto_Fill_State of ojugadorposicion_DD to True
+                    Send UserError "No se ha podido guardar la posición. Comprueba si ya está asignada."
+                    Procedure_Return
+                End
+        
+                // Reactivar el relleno para la lista derecha.
+                Set Auto_Fill_State of ojugadorposicion_DD to True
+        
+                // Recargar las posiciones del jugador.
+                Send Find of ojugadorposicion_DD FIRST_RECORD 2
+        
+            End_Procedure
+        End_Object
+
+        // ======================================
+        // BOTON PARA QUITAR
+        // ======================================
+
+        Object oQuitarPosicionBtn is a cWebButton
+            Set psCaption to "<< Quitar"
+        
+            Procedure OnClick
+                Boolean bHayRegistro
+        
+                Get HasRecord of ojugadorposicion_DD to bHayRegistro
+        
+                If (not(bHayRegistro)) Begin
+                    Send UserError "Selecciona una posición del jugador."
+                    Procedure_Return
+                End
+        
+                Send Request_Delete of ojugadorposicion_DD
+        
+                If (not(Err)) Begin
+                    Send Find of ojugadorposicion_DD FIRST_RECORD 2
+                End
+            End_Procedure
+        End_Object
+
+        // ======================================
+        // LISTA DERECHA: POSICIONES DEL JUGADOR
+        // ======================================
+
+        Object oListaPosicionesJugador is a cWebList
+
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 5
+            Set piColumnIndex to 7
+            Set pbServerOnRowClick to True
+            Set pbFillHeight to True
+            Set pbShowHeader to True
+
+            Object oPosicionesJugadorNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 250
+            End_Object
+
+        End_Object
+
+    End_Object
+
+    // ------------------------------------------
+    // NAVEGACION DESDE ZOOMJUGADOR
+    // ------------------------------------------
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+
+        Forward Send OnNavigateForward NavigateData hoInvokingView hoInvokingObject
+    
+        Send ShowInfoBox "Entrando en la vista de posiciones"
+    
+    End_Procedure
+    
+    Procedure OnLoad
+        Forward Send OnLoad
+    
+        Set Auto_Fill_State of ojugador_DD to False
+    
+        Send Find of oposicion2_DD FIRST_RECORD 1
+        Send Find of ojugadorposicion_DD FIRST_RECORD 2
+    End_Procedure
+
+End_Object

@@ -71,6 +71,18 @@
            "bHidden": false
          },
          {
+           "Name": "oSelectJugadorPosicion",
+           "Position": {
+             "sX": "971,16658402",
+             "sY": "419,83333779"
+           },
+           "TabColor": {
+             "sColorDM": "#03C560",
+             "sColorLM": "#03C560"
+           },
+           "bHidden": false
+         },
+         {
            "Name": "oSelectLiga",
            "Position": {
              "sX": "1440",
