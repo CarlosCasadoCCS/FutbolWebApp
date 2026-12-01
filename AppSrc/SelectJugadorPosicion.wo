@@ -218,5 +218,80 @@ Object oSelectJugadorPosicion is a cWebView
         Send Find of oposicion2_DD FIRST_RECORD 1
         Send Find of ojugadorposicion_DD FIRST_RECORD 2
     End_Procedure
+    
+    Object oArrastrar is a cWebDragDropHelper
+        Send RegisterDragSource oListaTodasPosiciones C_WebDragListRow
+        Send RegisterDragSource oListaPosicionesJugador C_WebDragListRow
+        Send RegisterDropTarget oListaTodasPosiciones C_WebDropListRow
+        Send RegisterDropTarget oListaPosicionesJugador C_WebDropListRow
+        
+        Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
+            
+            Forward Send OnDrop hoDragSource hoDropTarget eDropPosition
+            
+            tWebListDragData listDragData
+            String sNombrePosicion
+            RowID riCurRowID
+            Boolean bFound
+            Integer iJugadorPosicionID iPosicionID iJugadorID
+    
+    
+            If (hoDragSource = hoDropTarget) Begin
+                Send Info_Box "Estas en el mismo sitio"
+            End
+            Else Begin
+                Get DragData of hoDragSource to listDragData
+                Move (DeserializeRowID(listDragData.data.sRowID)) to riCurRowID
+                If (hoDragSource = oListaTodasPosiciones) Begin
+                    Move (FindByRowID(posicion2.File_Number, riCurRowID)) to bFound
+                    If (bFound) Begin
+                        Send Request_Find of oposicion2_DD EQ posicion2.File_Number 1
+                        Move Found to bFound
+                        If (bFound) Begin
+                            Get Field_Current_Value of oposicion2_DD Field posicion2.ID to iPosicionID
+                            Get Field_Current_Value of ojugador_DD Field jugador.ID to iJugadorID
+                            
+                            Send Clear of ojugadorposicion_DD
+                            
+                            Move iPosicionID to jugadorposicion.PosicionID
+                            Move iJugadorID to jugadorposicion.JugadorID
+                            
+                            Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 2
+                            Move Found to bFound
+                            
+                            If (bFound) Begin
+                                Send ShowInfoBox "posicion ya asignada , no se puede guardar"
+                            End
+                            Else Begin
+                                Send Clear of oposicion_DD
+                                Move iPosicionID to posicion.ID
+                                Send Request_Find of oposicion_DD EQ posicion.File_Number 1
+                                Move Found to bFound
+                                
+                                If (bFound) Begin
+                                    Send Request_Save of ojugadorposicion_DD
+                                    Send RefreshListFromDD of oListaPosicionesJugador
+                                   
+                                End
+                            End
+                            
+                            
+                        End
+                    End
+                End
+                Else Begin
+                    Move (FindByRowID(jugadorposicion.File_Number, riCurRowID)) to bFound
+                    If (bFound) Begin
+                        //Si no hago esto pilla el que tengo seleccionado no el que arrastro
+                        Send Request_Find of ojugadorposicion_DD EQ jugadorposicion.File_Number 1
+                        Send Request_Delete of ojugadorposicion_DD
+                        Send RefreshListFromDD of oListaPosicionesJugador
+                    End
+                
+                
+                End
+            End
+        End_Procedure
+    End_Object
 
 End_Object
