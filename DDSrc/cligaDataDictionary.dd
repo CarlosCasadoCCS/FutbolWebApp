@@ -4,18 +4,23 @@ Open liga
 Open equipo
 
 Class cligaDataDictionary is a DataDictionary
+
     
+
     Procedure Construct_Object
         Forward Send Construct_Object
+        
+        Property Integer piFiltroLiga 0
+
         Set Main_File to liga.File_Number
 
         Set Add_Client_File to equipo.File_Number
-        
+
         Set Protect_Key_State to True
         Set Key_Field_State Field liga.ID to True
-        
+
         Set Field_Option Field liga.Nombre DD_NOENTER to True
-        
+
         Set Field_Option Field liga.ID DD_REQUIRED to True
         Set Field_Option Field liga.Nombre DD_REQUIRED to True
         Set Field_Option Field liga.Pais DD_REQUIRED to True
@@ -28,7 +33,22 @@ Class cligaDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
     End_Procedure
-    
-    
+
+    // -----------------------------------------------
+    // CONSTRAINT DE LIGA
+    // -----------------------------------------------
+
+    Procedure OnConstrain
+        Integer iLiga
+
+        Forward Send OnConstrain
+
+        Get piFiltroLiga to iLiga
+
+        If (iLiga > 0) Begin
+            Constrain liga.ID eq iLiga
+        End
+
+    End_Procedure
 
 End_Class

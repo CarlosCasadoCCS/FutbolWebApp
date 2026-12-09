@@ -9,23 +9,29 @@ Object oNacionalidadVT is a CodeValidationTable
 End_Object
 
 Class cjugadorDataDictionary is a DataDictionary
+
     
+
     Procedure Construct_Object
         Forward Send Construct_Object
+        
+        // Valores de los filtros
+        Property String psFiltroNacionalidad ""
+        Property Integer piFiltroEquipo 0
+
         Set Main_File to jugador.File_Number
 
         Set Add_Server_File to equipo.File_Number
-
         Set Add_Client_File to jugadorposicion.File_Number
-        
+
         Set Field_Value_Table Field jugador.Nacionalidad to oNacionalidadVT
-        
+
         Set Protect_Key_State to True
         Set Key_Field_State Field jugador.ID to True
-        
+
         Set Field_Option Field jugador.Nombre DD_NOENTER to True
         Set Field_Option Field jugador.Apellido DD_NOENTER to True
-        
+
         Set Field_Option Field jugador.ID DD_REQUIRED to True
         Set Field_Option Field jugador.Nombre DD_REQUIRED to True
         Set Field_Option Field jugador.Apellido DD_REQUIRED to True
@@ -34,6 +40,31 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+
+    End_Procedure
+
+    // -----------------------------------------------
+    // CONSTRAINTS DE JUGADOR
+    // -----------------------------------------------
+
+    Procedure OnConstrain
+        String sNacionalidad
+        Integer iEquipo
+
+        Forward Send OnConstrain
+
+        Get psFiltroNacionalidad to sNacionalidad
+        Get piFiltroEquipo to iEquipo
+
+        // Filtro por nacionalidad
+        If (sNacionalidad <> "") Begin
+            Constrain jugador.Nacionalidad eq sNacionalidad
+        End
+
+        // Filtro por equipo
+        If (iEquipo > 0) Begin
+            Constrain jugador.EquipoID eq iEquipo
+        End
 
     End_Procedure
 
