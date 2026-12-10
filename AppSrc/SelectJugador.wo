@@ -43,9 +43,9 @@ Object oSelectJugador is a cWebView
     Set Main_DD To ojugador_DD
     Set Server  to ojugador_DD
     
-    // ------------------------------------------------
+    
     // FILTRO: NACIONALIDAD
-    // ------------------------------------------------
+    
 
     Object oComboNacionalidad is a cWebCombo
 
@@ -75,9 +75,9 @@ Object oSelectJugador is a cWebView
 
     End_Object
 
-    // ------------------------------------------------
+    
     // FILTRO: EQUIPO
-    // ------------------------------------------------
+    
 
     Object oComboEquipo is a cWebCombo
 
@@ -114,9 +114,9 @@ Object oSelectJugador is a cWebView
 
     End_Object
 
-    // ------------------------------------------------
+    
     // FILTRO: LIGA
-    // ------------------------------------------------
+    
 
     Object oComboLiga is a cWebCombo
 
@@ -153,9 +153,9 @@ Object oSelectJugador is a cWebView
 
     End_Object
 
-    // ------------------------------------------------
+    
     // BOTON FILTRAR
-    // ------------------------------------------------
+    
 
     Object oFiltrar is a cWebButton
 
@@ -194,9 +194,9 @@ Object oSelectJugador is a cWebView
 
     End_Object
 
-    // ------------------------------------------------
+    
     // BOTON QUITAR FILTROS
-    // ------------------------------------------------
+    
 
     Object oQuitarFiltros is a cWebButton
 

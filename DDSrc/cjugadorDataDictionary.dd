@@ -43,9 +43,9 @@ Class cjugadorDataDictionary is a DataDictionary
 
     End_Procedure
 
-    // -----------------------------------------------
+    
     // CONSTRAINTS DE JUGADOR
-    // -----------------------------------------------
+   
 
     Procedure OnConstrain
         String sNacionalidad
