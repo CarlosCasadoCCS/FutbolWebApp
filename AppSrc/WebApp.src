@@ -21,6 +21,8 @@ Object oWebApp is a cWebApp
     Object oViewStack is a cWebViewStack
     End_Object
     
+    
+    
     Procedure HideHeader
         WebSet pbRender of oHeaderPanel to False
     End_Procedure
@@ -52,6 +54,8 @@ Object oWebApp is a cWebApp
 
                 Object oViewMenu is a cWebMenuItem
                     Set psCaption to C_$View
+                    
+                    
 
                     Object oSelectEntrenadorItem1 is a cWebMenuItem
                         Set psCaption to "SelectEntrenador"
@@ -112,6 +116,17 @@ Object oWebApp is a cWebApp
                         Set psCaption to "SelectJugadorPosicion"
 
                         WebRegisterPath ntNavigateBegin oSelectJugadorPosicion
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
+
+                    Object oSubirFilesItem1 is a cWebMenuItem
+                        Set psCaption to "SubirFiles"
+
+                        WebRegisterPath ntNavigateBegin oSubirFiles
 
                         Procedure OnClick
                             Forward Send OnClick
@@ -210,6 +225,7 @@ Object oWebApp is a cWebApp
     Use ZoomLiga.wo
     Use SelectLiga.wo
     Use SelectJugadorPosicion.wo
+    Use SubirFiles.wo
     Set phoDefaultView to oDashboard
 
 End_Object

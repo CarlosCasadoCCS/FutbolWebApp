@@ -1,0 +1,174 @@
+﻿Use cWebView.pkg
+
+Object oSubirFiles is a cWebView
+
+    Set psCaption to "Subir archivos PDF"
+    Set piColumnCount to 12
+    
+    Procedure OnLoad
+        String sRutaBlanco
+        String sRutaNegro
+    
+        Forward Send OnLoad
+    
+        Move "C:\DataFlex Projects\FutbolWebApp\blanco" to sRutaBlanco
+        Move "C:\DataFlex Projects\FutbolWebApp\negro" to sRutaNegro
+    
+        // Registrar las carpetas donde se permitirán las subidas
+        Send RegisterUploadFolder of ghoWebResourceManager sRutaBlanco
+        Send RegisterUploadFolder of ghoWebResourceManager sRutaNegro
+    
+    End_Procedure
+
+   
+    // FUNCION: construir la ruta de una carpeta
+    
+    Function RutaCarpeta String sNombreCarpeta Returns String
+        Handle hoWorkspace
+        String sRuta
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psHome of hoWorkspace to sRuta
+
+        If (Right(sRuta, 1) <> "\") Begin
+            Move (sRuta + "\") to sRuta
+        End
+
+        Move (sRuta + sNombreCarpeta) to sRuta
+
+        Function_Return sRuta
+    End_Function
+
+
+    
+    // FUNCION: comprobar extension PDF
+    
+    Function EsPDF String sFileName Returns Boolean
+        String sExtension
+
+        Move (Lowercase(Right(Trim(sFileName), 4))) to sExtension
+
+        Function_Return (sExtension = ".pdf")
+    End_Function
+
+
+    
+    // GRUPO BLANCO: zona para arrastrar PDF
+    
+    Object oSubirBlanco is a cWebGroup
+        Set psCaption to "Carpeta blanco"
+        Set piColumnSpan to 6
+        Set piColumnCount to 1
+        Set piMinHeight to 150
+
+        Object oTextoBlanco is a cWebLabel
+            Set psCaption to "Arrastra aquí los archivos PDF para guardarlos en blanco."
+            Set piColumnSpan to 1
+        End_Object
+    End_Object
+
+
+    
+    // GRUPO NEGRO: zona para arrastrar PDF
+    
+    Object oSubirNegro is a cWebGroup
+        Set psCaption to "Carpeta negro"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+        Set piColumnCount to 1
+        Set piMinHeight to 150
+
+        Object oTextoNegro is a cWebLabel
+            Set psCaption to "Arrastra aquí los archivos PDF para guardarlos en negro."
+            Set piColumnSpan to 1
+        End_Object
+    End_Object
+
+
+    
+    // BOTON: seleccionar PDF desde el explorador
+    
+    Object oBotonSubirBlanco is a cWebFileUploadButton
+        Set psCaption to "Seleccionar PDF para blanco"
+        Set psAccept to ".pdf"
+        Set pbMultiFile to True
+        Set piColumnSpan to 6
+
+        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+            Boolean bEsPDF
+            String sRuta
+
+            Get EsPDF of oSubirFiles sFileName to bEsPDF
+
+            If (not(bEsPDF)) Begin
+                Send UserError "Solo se permiten archivos PDF."
+                Function_Return ""
+            End
+
+            Get RutaCarpeta of oSubirFiles "blanco" to sRuta
+
+            If (Right(sRuta, 1) <> "\") Begin
+                Move (sRuta + "\") to sRuta
+            End
+
+            Move (sRuta + sFileName) to sRuta
+
+            Function_Return sRuta
+        End_Function
+    End_Object
+
+
+    
+    // HELPER: arrastrar archivos desde el ordenador
+    
+    Object oFileDropHelper is a cWebDragDropFileHelper
+
+        Set psAccept to ".pdf"
+        Set pbMultiFile to True
+
+        Send RegisterDropTarget oSubirBlanco C_WebDropOnControl
+        Send RegisterDropTarget oSubirNegro C_WebDropOnControl
+
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime ;
+            Handle hoDropTarget WebDropPosition eDropPosition Returns String
+
+            Boolean bEsPDF
+            String sCarpeta sRuta
+
+            // 1. Comprobar la extension
+            Get EsPDF of oSubirFiles sFileName to bEsPDF
+
+            If (not(bEsPDF)) Begin
+                Send UserError "Solo se permiten archivos PDF."
+                Function_Return ""
+            End
+
+            // 2. Determinar la carpeta segun el grupo de destino
+            If (hoDropTarget = oSubirBlanco) Begin
+                Move "blanco" to sCarpeta
+            End
+            Else If (hoDropTarget = oSubirNegro) Begin
+                Move "negro" to sCarpeta
+            End
+            Else Begin
+                Function_Return ""
+            End
+
+            // 3. Construir la ruta completa
+            Get RutaCarpeta of oSubirFiles sCarpeta to sRuta
+
+            If (Right(sRuta, 1) <> "\") Begin
+                Move (sRuta + "\") to sRuta
+            End
+
+            Move (sRuta + sFileName) to sRuta
+
+            // 4. Devolver el destino de la subida
+            Function_Return sRuta
+
+        End_Function
+
+    End_Object
+
+End_Object
